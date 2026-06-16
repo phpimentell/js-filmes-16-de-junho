@@ -1,0 +1,68 @@
+const resultado = document.getElementById("resultado");
+const loading = document.getElementById("loading");
+const mensagemErro = document.getElementById("mensagemErro");
+
+async function buscarFilmes() {
+
+    const filme = document.getElementById("filme").value;
+
+    if (!filme) {
+        mensagemErro.textContent =
+            "Digite o nome de um filme.";
+        return;
+    }
+
+    resultado.innerHTML = "";
+    mensagemErro.textContent = "";
+
+    try {
+
+        loading.style.display = "block";
+
+        const resposta = await fetch(
+            `https://www.omdbapi.com/?apikey=SUA_CHAVE&s=${filme}`
+        );
+
+        if (!resposta.ok) {
+            throw new Error("Erro na requisição");
+        }
+
+        const dados = await resposta.json();
+
+        if (dados.Response === "False") {
+            mensagemErro.textContent =
+                "Nenhum filme encontrado.";
+            return;
+        }
+
+        dados.Search.forEach(filme => {
+
+            const card = document.createElement("div");
+
+            card.classList.add("card");
+
+            card.innerHTML = `
+                <img src="${filme.Poster}" alt="${filme.Title}">
+                <div class="card-content">
+                    <h3>${filme.Title}</h3>
+                    <p><strong>Ano:</strong> ${filme.Year}</p>
+                    <p><strong>Tipo:</strong> ${filme.Type}</p>
+                </div>
+            `;
+
+            resultado.appendChild(card);
+
+        });
+
+    } catch (erro) {
+
+        mensagemErro.textContent =
+            "Falha de conexão ou erro na API.";
+
+        console.error(erro);
+
+    } finally {
+
+        loading.style.display = "none";
+
+    }
